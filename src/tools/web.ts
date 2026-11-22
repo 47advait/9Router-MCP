@@ -10,6 +10,12 @@ const providerOptions = z.record(z.string(), z.unknown()).optional();
 /** Checks that the caller selected a single model or provider. */
 const pickOne = ({ model, provider }: { model?: string; provider?: string }) => Boolean(model) !== Boolean(provider);
 
+/** Converts catalog IDs such as exa/search to the alias expected by the web endpoint. */
+function webModelId(id: string | undefined, operation: "search" | "fetch") {
+  const [alias, suffix, extra] = id?.split("/") ?? [];
+  return alias && suffix === operation && extra === undefined ? alias : id;
+}
+
 /** Registers search and extraction without hiding provider filters or response metadata. */
 export function registerWeb(tool: ToolRegistrar, client: RouterClient) {
   tool("web_search", "Search public web, news, or X using a configured 9Router search provider.", z.strictObject({
@@ -24,7 +30,7 @@ export function registerWeb(tool: ToolRegistrar, client: RouterClient) {
     provider_options: providerOptions,
     options,
   }).refine(pickOne, "Supply exactly one model or provider."), false, async ({ options, model, provider, ...input }, signal) => {
-    const body = { ...options, ...input, model, provider };
+    const body = { ...options, ...input, model: webModelId(model, "search"), provider };
     validateReferences(body);
     return result(json(await client.request("v1/search", { signal, body })));
   });
@@ -36,7 +42,7 @@ export function registerWeb(tool: ToolRegistrar, client: RouterClient) {
     provider_options: providerOptions,
     options,
   }).refine(pickOne, "Supply exactly one model or provider."), false, async ({ options, model, provider, ...input }, signal) => {
-    const body = { ...options, ...input, model, provider };
+    const body = { ...options, ...input, model: webModelId(model, "fetch"), provider };
     validateReferences(body);
     return result(json(await client.request("v1/web/fetch", { signal, body })));
   });

@@ -121,6 +121,8 @@ Add this entry to your Hermes `config.yaml` and run `hermes mcp test ninerouter`
 
 Start with `ninerouter_health` and `ninerouter_list_models`. Pick an ID that matches the operation, then pass it to the tool. For example, call `ninerouter_web_search` with `{"model":"exa/search","query":"Model Context Protocol specification","max_results":5}` if your gateway advertises that model. Use `ninerouter_model_info` for model-specific parameters.
 
+For web tools, the server translates a catalog ID such as `exa/search` or `firecrawl/fetch` to the provider alias expected by the gateway.
+
 | Capability      | Tools, with the `ninerouter_` prefix                           |
 | --------------- | -------------------------------------------------------------- |
 | Discovery       | `health`, `list_models`, `model_info`, `list_voices`           |
@@ -130,7 +132,7 @@ Start with `ninerouter_health` and `ninerouter_list_models`. Pick an ID that mat
 | Embeddings      | `embed`                                                        |
 | Video           | `generate_video`, `edit_video`, `extend_video`, `video_status` |
 
-For binary images and speech, the server emits MCP media content. Image URL mode works for clients that cannot display native images. Transcription accepts base64 input and sends a multipart upload. Video submission returns a `job` object. Pass that object to `video_status` to poll on the originating provider connection. Upstream SSE and Ollama JSON lines are collected into a bounded result.
+For binary images and speech, the server emits MCP media content. Image URL mode works for clients that cannot display native images. Transcription accepts base64 input and sends a multipart upload. Omit `language` when using `cx/transcribe`. Video submission returns a `job` object. Pass that object to `video_status` to poll on the originating provider connection. Upstream SSE and Ollama JSON lines are collected into a bounded result.
 
 ### Configuration
 

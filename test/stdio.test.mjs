@@ -88,7 +88,9 @@ test("compiled MCP server", async (context) => {
     ["model_info", { id: "alias/model" }, "v1/models/info?id=alias%2Fmodel"],
     ["list_voices", { provider: "edge-tts", lang: "en" }, "v1/audio/voices?provider=edge-tts&lang=en"],
     ["web_search", { provider: "exa", query: "example", provider_options: { cursor: "next" } }, "v1/search"],
-    ["web_fetch", { model: "firecrawl/fetch", url: "https://example.com" }, "v1/web/fetch"],
+    ["web_search", { model: "exa/search", query: "example" }, "v1/search", "exa"],
+    ["web_fetch", { model: "firecrawl/fetch", url: "https://example.com" }, "v1/web/fetch", "firecrawl"],
+    ["web_fetch", { model: "fetch-combo", url: "https://example.com" }, "v1/web/fetch", "fetch-combo"],
     ["chat", { model: "alias/model", request: { messages: [] } }, "v1/chat/completions"],
     ["chat", { dialect: "responses", model: "alias/model", request: { input: "hello" } }, "v1/responses"],
     ["chat", { dialect: "anthropic", model: "alias/model", request: { messages: [], max_tokens: 10 } }, "v1/messages"],
@@ -98,7 +100,7 @@ test("compiled MCP server", async (context) => {
     ["compact_response", { model: "alias/model", request: { input: [] } }, "v1/responses/compact"],
     ["generate_image", { model: "alias/model", prompt: "hello" }, "v1/images/generations"],
     ["text_to_speech", { model: "alias/model", input: "hello" }, "v1/audio/speech"],
-    ["transcribe_audio", { model: "alias/model", file_base64: "AQID" }, "v1/audio/transcriptions"],
+    ["transcribe_audio", { model: "alias/model", file_base64: "AQID", language: "en" }, "v1/audio/transcriptions"],
     ["embed", { model: "alias/model", input: ["hello", "world"] }, "v1/embeddings"],
     ["generate_video", { request: { prompt: "hello" } }, "v1/videos/generations"],
     ["edit_video", { request: { video: { url: "https://example.com/video.mp4" } } }, "v1/videos/edits"],
@@ -107,16 +109,21 @@ test("compiled MCP server", async (context) => {
   ];
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map(({ name }) => name).sort(), [...new Set(cases.map(([name]) => `ninerouter_${name}`))].sort());
-  for (const [name, args, path] of cases) {
+  for (const [name, args, path, upstreamModel] of cases) {
     const output = await call(client, name, args);
     assert.equal(output.isError, undefined, JSON.stringify(output));
     const request = calls.at(-1);
     assert.equal(request.path, `/proxy/${path}`);
     assert.equal(request.headers.authorization, "Bearer secret-test-key");
+    if (upstreamModel) assert.equal(request.body.model, upstreamModel);
+    if (name === "web_search" && args.provider) assert.equal(request.body.provider, args.provider);
     if (name === "video_status") assert.equal(request.headers["x-connection-id"], "connection-1");
     if (name === "generate_video") assert.deepEqual(output.structuredContent.job, { request_id: "job-9", connection_id: "connection-1" });
     if (name === "text_to_speech") assert.equal(output.content[1].type, "audio");
-    if (name === "transcribe_audio") assert.match(request.body, /filename="audio.wav"/);
+    if (name === "transcribe_audio") {
+      assert.match(request.body, /filename="audio.wav"/);
+      assert.match(request.body, /name="language"\r\n\r\nen\r\n/);
+    }
     if (name === "count_tokens") assert.equal(request.headers["anthropic-version"], "2023-06-01");
   }
 
@@ -152,6 +159,13 @@ test("compiled MCP server", async (context) => {
     ["transcribe_audio", { model: "a/b", file_base64: "AQI!" }],
   ];
   for (const [name, args] of invalidInputs) assert.equal((await call(client, name, args)).isError, true);
+  assert.equal(calls.length, before);
+
+  const unsupportedLanguage = await call(client, "transcribe_audio", {
+    model: "cx/transcribe", file_base64: "AQID", language: "en",
+  });
+  assert.equal(unsupportedLanguage.isError, true);
+  assert.match(unsupportedLanguage.structuredContent.message, /cx\/transcribe does not support language/);
   assert.equal(calls.length, before);
 
   await context.test("honors allowlist and omits authorization without a key", async (subtest) => {

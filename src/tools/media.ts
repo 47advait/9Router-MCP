@@ -38,7 +38,8 @@ export function registerMedia(tool: ToolRegistrar, client: RouterClient, maxByte
     model, file_base64: z.string().min(4),
     filename: z.string().regex(/^[\w .-]{1,128}$/).default("audio.wav"),
     mime_type: z.string().regex(/^(audio|video)\/[a-z0-9.+-]+$/i).default("audio/wav"),
-    language: z.string().optional(), prompt: z.string().optional(), response_format: z.string().optional(),
+    language: z.string().optional().describe("Language hint for models that support it. Omit for cx/transcribe."),
+    prompt: z.string().optional(), response_format: z.string().optional(),
     options: z.record(z.string().regex(/^[\w.-]+(?:\[\])?$/),
       z.union([z.string(), z.number(), z.boolean(), z.array(z.string())])).optional(),
   }), false, async ({ file_base64, filename, mime_type, options, ...input }, signal) => {
@@ -49,6 +50,9 @@ export function registerMedia(tool: ToolRegistrar, client: RouterClient, maxByte
     const bytes = Buffer.from(file_base64, "base64");
     if (bytes.toString("base64") !== file_base64) throw new RouterError("Audio base64 must use canonical padding.");
     const fields = { ...options, ...input };
+    if (input.model === "cx/transcribe" && fields.language !== undefined) {
+      throw new RouterError("cx/transcribe does not support language. Omit the language hint or select a model that supports it.");
+    }
     validateReferences(fields);
     const form = new FormData();
     let uploadBytes = bytes.length + 1024;
