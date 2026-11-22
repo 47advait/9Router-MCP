@@ -1,0 +1,32 @@
+{
+  "name": "mcp-9router-gateway",
+  "version": "0.1.0",
+  "description": "MCP tools for your 9Router instance",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "mcp-9router-gateway": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "docs",
+    "SECURITY.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "~5.9.3"
+  }
+}
