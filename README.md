@@ -1,6 +1,10 @@
-# Unofficial 9Router MCP
+# 9Router MCP
 
-An unofficial MCP server for 9Router. Use your 9Router search, fetch, chat, vision, image, speech, embedding, and video capabilities from an MCP client. The server runs over stdio and forwards requests to your configured 9Router instance. Provider credentials, quotas, and fallback combinations are managed in 9Router.
+**Unofficial MCP server for 9Router**
+
+![](docs/readme-divider.svg)
+
+Use your 9Router search, fetch, chat, vision, image, speech, embedding, and video capabilities from an MCP client. The server runs over stdio and forwards requests to your configured 9Router instance. Provider credentials, quotas, and fallback combinations are managed in 9Router.
 
 ```mermaid
 flowchart LR
@@ -15,23 +19,30 @@ Requires Node.js 22 or later and a running [9Router](https://github.com/decolua/
 
 ### Install with your agent
 
-Open this checkout in your coding agent and paste the prompt below. It applies the setup for your current harness. Manual examples follow.
+Once the GitHub repository is public, paste this prompt into your coding agent from any workspace. The agent will clone the repository, build the server, and configure your current harness.
 
 ```text
-Install the unofficial 9Router MCP server from this checkout into my current
-agent harness. Use the matching host example in README.md. If you can't
-identify the harness or which config to edit, ask me.
+Install the unofficial 9Router MCP server into my current agent harness.
 
-Check for Node.js 22 or newer, run npm ci and npm run build, then configure
-a stdio server named ninerouter using node and the absolute path to
-dist/cli.js. Preserve my existing MCP servers and settings.
+Clone https://github.com/47advait/9router-mcp into a persistent folder
+outside my current project. If there is already a checkout for that GitHub
+repository, reuse it and preserve any local changes. If GitHub is
+unreachable or the repository isn't accessible, report the error before
+changing any harness settings.
+
+In the checkout, check for Node.js 22 or newer, then run npm ci and
+npm run build. Use the matching host example in its README.md to configure
+a stdio server named ninerouter using node and the absolute path to the
+checkout's dist/cli.js. Preserve my existing MCP servers and settings.
+If you can't identify the harness or which config to edit, ask me.
 
 Use http://localhost:20128 unless I specify a different 9Router URL. If my
 gateway requires NINEROUTER_KEY, use an existing environment variable or
 the host's secret store. Keep its value out of chat and shared config.
 
 Verify the host can discover ninerouter_health and call it if available.
-Report what you changed and any checks you couldn't complete.
+Report where you installed it, which config you changed, and any checks
+you couldn't complete.
 ```
 
 ### Install manually from source
