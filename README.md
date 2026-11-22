@@ -45,6 +45,30 @@ Report where you installed it, which config you changed, and any checks
 you couldn't complete.
 ```
 
+### Update with your agent
+
+Paste this prompt into your coding agent from any workspace to update an existing source installation to the latest published `main` commit.
+
+```text
+Update the unofficial 9Router MCP server used by my current agent harness.
+
+Find the ninerouter entry in the harness configuration and use the path to
+dist/cli.js to locate the installed checkout. Verify its origin is
+https://github.com/47advait/9router-mcp. If you can't identify the
+installation or it uses a different source, ask me before changing anything.
+
+Record the current commit and fetch origin. If the checkout has local edits,
+is off main, or has commits ahead of or diverging from origin/main, report
+what you found and ask before proceeding. Otherwise, update main with
+git merge --ff-only origin/main. Preserve my harness config and credentials.
+
+With Node.js 22 or newer, run npm ci, npm run build, and
+node dist/cli.js --version in that checkout. Reload the MCP server if the
+harness supports it, then verify it can discover and call ninerouter_health.
+If a restart is required, tell me instead of closing my active session.
+Report the previous and current commits and which checks passed.
+```
+
 ### Install manually from source
 
 ```sh
