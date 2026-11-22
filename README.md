@@ -1,6 +1,6 @@
-# 9Router MCP
+<h1 align="center">9Router MCP</h1>
 
-**Unofficial MCP server for 9Router**
+<h3 align="center">Unofficial MCP server for 9Router</h3>
 
 ![](docs/readme-divider.svg)
 
@@ -121,27 +121,27 @@ Add this entry to your Hermes `config.yaml` and run `hermes mcp test ninerouter`
 
 Start with `ninerouter_health` and `ninerouter_list_models`. Pick an ID that matches the operation, then pass it to the tool. For example, call `ninerouter_web_search` with `{"model":"exa/search","query":"Model Context Protocol specification","max_results":5}` if your gateway advertises that model. Use `ninerouter_model_info` for model-specific parameters.
 
-| Capability | Tools, with the `ninerouter_` prefix |
-| --- | --- |
-| Discovery | `health`, `list_models`, `model_info`, `list_voices` |
-| Research | `web_search`, `web_fetch` |
-| Chat and vision | `chat`, `count_tokens`, `compact_response` |
-| Media | `generate_image`, `text_to_speech`, `transcribe_audio` |
-| Embeddings | `embed` |
-| Video | `generate_video`, `edit_video`, `extend_video`, `video_status` |
+| Capability      | Tools, with the `ninerouter_` prefix                           |
+| --------------- | -------------------------------------------------------------- |
+| Discovery       | `health`, `list_models`, `model_info`, `list_voices`           |
+| Research        | `web_search`, `web_fetch`                                      |
+| Chat and vision | `chat`, `count_tokens`, `compact_response`                     |
+| Media           | `generate_image`, `text_to_speech`, `transcribe_audio`         |
+| Embeddings      | `embed`                                                        |
+| Video           | `generate_video`, `edit_video`, `extend_video`, `video_status` |
 
 For binary images and speech, the server emits MCP media content. Image URL mode works for clients that cannot display native images. Transcription accepts base64 input and sends a multipart upload. Video submission returns a `job` object. Pass that object to `video_status` to poll on the originating provider connection. Upstream SSE and Ollama JSON lines are collected into a bounded result.
 
 ### Configuration
 
-| Environment variable | Default | Purpose |
-| --- | --- | --- |
-| `NINEROUTER_URL` | `http://localhost:20128` | Gateway base URL, optionally ending in `/v1`. A reverse-proxy prefix is preserved. |
-| `NINEROUTER_KEY` | unset | Gateway bearer key when authentication is enabled. |
-| `NINEROUTER_TIMEOUT_MS` | `120000` | Request deadline, including response body reads. Set the host's tool timeout accordingly. |
-| `NINEROUTER_MAX_BYTES` | `8388608` | Maximum upstream request or response body size. MCP serialization and media base64 can increase the final message size. |
-| `NINEROUTER_MAX_CONCURRENT` | `4` | In-flight requests per server process. |
-| `NINEROUTER_TOOLS` | all tools | Comma-separated allowlist of full tool names. |
+| Environment variable        | Default                  | Purpose                                                                                                                 |
+| --------------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `NINEROUTER_URL`            | `http://localhost:20128` | Gateway base URL, optionally ending in `/v1`. A reverse-proxy prefix is preserved.                                      |
+| `NINEROUTER_KEY`            | unset                    | Gateway bearer key when authentication is enabled.                                                                      |
+| `NINEROUTER_TIMEOUT_MS`     | `120000`                 | Request deadline, including response body reads. Set the host's tool timeout accordingly.                               |
+| `NINEROUTER_MAX_BYTES`      | `8388608`                | Maximum upstream request or response body size. MCP serialization and media base64 can increase the final message size. |
+| `NINEROUTER_MAX_CONCURRENT` | `4`                      | In-flight requests per server process.                                                                                  |
+| `NINEROUTER_TOOLS`          | all tools                | Comma-separated allowlist of full tool names.                                                                           |
 
 See [compatibility and known limits](docs/compatibility.md) and [security](SECURITY.md).
 
